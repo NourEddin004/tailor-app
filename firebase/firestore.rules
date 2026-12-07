@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    function isActiveTailor() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/tailors/$(request.auth.uid))
+        && get(/databases/$(database)/documents/tailors/$(request.auth.uid)).data.active != false;
+    }
+
+    // Tailor (partner) accounts. Created by the admin only.
+    match /tailors/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Full orders: only the tailor who made them can see or change them.
+    match /orders/{code} {
+      allow read: if isActiveTailor() && resource.data.tailorId == request.auth.uid;
+
+      allow create: if isActiveTailor()
+        && code.matches('^[1-9][0-9]{5}$')
+        && request.resource.data.tailorId == request.auth.uid
+        && request.resource.data.status == 'received'
+        && request.resource.data.customerName is string
+        && request.resource.data.customerName.size() > 0
+        && request.resource.data.customerName.size() <= 80
+        && request.resource.data.customerPhone.matches('^07[789][0-9]{7}$')
+        && request.resource.data.notes is string
+        && request.resource.data.notes.size() <= 1000;
+
+      // After creation the tailor only moves the status.
+      allow update: if isActiveTailor()
+        && resource.data.tailorId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'updatedAt'])
+        && request.resource.data.status in ['received', 'working', 'ready', 'delivered'];
+
+      allow delete: if false;
+    }
+
+    // Public status by order number, for the customer app. No name or phone.
+    // Customers can open one number at a time but cannot list them.
+    match /tracking/{code} {
+      allow get: if true;
+      allow list: if false;
+
+      allow create: if isActiveTailor()
+        && code.matches('^[1-9][0-9]{5}$')
+        && getAfter(/databases/$(database)/documents/orders/$(code)).data.tailorId == request.auth.uid
+        && request.resource.data.keys().hasOnly(['shopName', 'status', 'updatedAt'])
+        && request.resource.data.status == 'received';
+
+      allow update: if isActiveTailor()
+        && get(/databases/$(database)/documents/orders/$(code)).data.tailorId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'updatedAt'])
+        && request.resource.data.status in ['received', 'working', 'ready', 'delivered'];
+
+      allow delete: if false;
+    }
+  }
+}
