@@ -92,6 +92,14 @@ class _LoginPageState extends State<LoginPage> {
                       style: const TextStyle(fontSize: 32, letterSpacing: 12),
                       decoration: const InputDecoration(counterText: ''),
                       onSubmitted: (_) => _submit(),
+                      // Sign in as soon as the 6th digit is typed: no need to
+                      // find the button under the keypad.
+                      onChanged: (v) {
+                        if (v.length == 6) {
+                          FocusScope.of(context).unfocus();
+                          _submit();
+                        }
+                      },
                     ),
                     if (state.error) ...[
                       const SizedBox(height: 12),

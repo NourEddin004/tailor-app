@@ -33,6 +33,12 @@ class TailorApp extends StatelessWidget {
           locale: const Locale('ar', 'JO'),
           supportedLocales: const [Locale('ar', 'JO'), Locale('ar')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          // Tapping anywhere outside a text field closes the keypad.
+          builder: (context, child) => GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+            child: child,
+          ),
           home: const _Root(),
         ),
       ),
