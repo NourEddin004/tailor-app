@@ -243,7 +243,23 @@ class _PhoneStep extends StatefulWidget {
 
 class _PhoneStepState extends State<_PhoneStep> {
   late final _phone = TextEditingController(text: widget.initial);
+  final _focus = FocusNode();
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    // autofocus alone loses the race with the step animation.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focus.requestFocus();
+    });
+  }
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
 
   void _next() {
     final phone = JordanPhone.normalize(_phone.text);
@@ -266,7 +282,7 @@ class _PhoneStepState extends State<_PhoneStep> {
       ),
       child: TextField(
         controller: _phone,
-        autofocus: true,
+        focusNode: _focus,
         keyboardType: TextInputType.phone,
         textDirection: TextDirection.ltr,
         textAlign: TextAlign.center,
@@ -479,10 +495,16 @@ class _NoteChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (selected) ...[
-                const Icon(Icons.check_rounded, color: Colors.white, size: 24),
-                const SizedBox(width: 6),
-              ],
+              // Always the same width: a ring when off, a tick when on,
+              // so the other chips never jump around.
+              Icon(
+                selected
+                    ? Icons.check_circle_rounded
+                    : Icons.radio_button_unchecked_rounded,
+                color: selected ? Colors.white : Brand.line,
+                size: 24,
+              ),
+              const SizedBox(width: 8),
               Text(
                 label,
                 style: TextStyle(

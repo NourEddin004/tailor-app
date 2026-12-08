@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,51 +19,54 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: BlocBuilder<OrdersCubit, OrdersState>(
-        builder: (context, state) {
-          final orders = state.visible;
-          return CustomScrollView(
-            slivers: [
-              const SliverToBoxAdapter(child: _Header()),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-                  child: TextField(
-                    onChanged: context.read<OrdersCubit>().search,
-                    decoration: const InputDecoration(
-                      hintText: S.search,
-                      prefixIcon: Icon(Icons.search_rounded, size: 28),
-                      contentPadding: EdgeInsets.symmetric(vertical: 18),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        body: BlocBuilder<OrdersCubit, OrdersState>(
+          builder: (context, state) {
+            final orders = state.visible;
+            return CustomScrollView(
+              slivers: [
+                const SliverToBoxAdapter(child: _Header()),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                    child: TextField(
+                      onChanged: context.read<OrdersCubit>().search,
+                      decoration: const InputDecoration(
+                        hintText: S.search,
+                        prefixIcon: Icon(Icons.search_rounded, size: 28),
+                        contentPadding: EdgeInsets.symmetric(vertical: 18),
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const SliverToBoxAdapter(child: _Filters()),
-              if (state.loading)
-                const SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Center(child: CircularProgressIndicator()),
-                )
-              else if (orders.isEmpty)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: _Empty(
-                    text: state.orders.isEmpty ? S.noOrders : S.noResults,
+                const SliverToBoxAdapter(child: _Filters()),
+                if (state.loading)
+                  const SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else if (orders.isEmpty)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: _Empty(
+                      text: state.orders.isEmpty ? S.noOrders : S.noResults,
+                    ),
+                  )
+                else
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+                    sliver: SliverList.separated(
+                      itemCount: orders.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 12),
+                      itemBuilder: (context, i) => _OrderCard(orders[i]),
+                    ),
                   ),
-                )
-              else
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
-                  sliver: SliverList.separated(
-                    itemCount: orders.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 12),
-                    itemBuilder: (context, i) => _OrderCard(orders[i]),
-                  ),
-                ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -319,7 +323,7 @@ class _Filters extends StatelessWidget {
     Widget pill(String label, int? count, OrderStatus? value, Color color) {
       final selected = state.filter == value;
       return Padding(
-        padding: const EdgeInsetsDirectional.only(end: 10),
+        padding: const EdgeInsetsDirectional.only(end: 8),
         child: Material(
           color: selected ? color : Brand.surface,
           borderRadius: BorderRadius.circular(40),
@@ -328,7 +332,7 @@ class _Filters extends StatelessWidget {
             onTap: () => cubit.showOnly(value),
             child: Container(
               constraints: const BoxConstraints(minHeight: 50),
-              padding: const EdgeInsets.symmetric(horizontal: 18),
+              padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(40),
                 border: Border.all(
@@ -382,7 +386,7 @@ class _Filters extends StatelessWidget {
       height: 78,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(20, 14, 10, 14),
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
         children: [
           pill(S.all, null, null, Brand.primary),
           for (final s in [

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/brand.dart';
@@ -17,120 +18,114 @@ class OrderDonePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
-    return Scaffold(
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(
-              padding: EdgeInsets.fromLTRB(24, top + 28, 24, 90),
-              decoration: const BoxDecoration(
-                gradient: Brand.headerGradient,
-                borderRadius: BorderRadius.vertical(
-                  bottom: Radius.circular(36),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        body: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                padding: EdgeInsets.fromLTRB(24, top + 28, 24, 90),
+                decoration: const BoxDecoration(
+                  gradient: Brand.headerGradient,
+                  borderRadius: BorderRadius.vertical(
+                    bottom: Radius.circular(36),
+                  ),
                 ),
-              ),
-              child: Column(
-                children: [
-                  Container(
-                    width: 88,
-                    height: 88,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.15),
-                          blurRadius: 20,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.check_rounded,
-                      color: Brand.success,
-                      size: 56,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    S.orderSaved,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 28,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    S.giveNumber,
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.85),
-                      fontSize: 19,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Transform.translate(
-              offset: const Offset(0, -64),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: _Ticket(order: order),
-              ),
-            ),
-            Transform.translate(
-              offset: const Offset(0, -40),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: Brand.whatsapp,
+                    Container(
+                      width: 88,
+                      height: 88,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.15),
+                            blurRadius: 20,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
                       ),
-                      onPressed: () => openWhatsapp(
-                        order.customerPhone,
-                        S.whatsappNew(
-                          order.customerName,
-                          order.shopName,
-                          order.code,
-                        ),
+                      child: const Icon(
+                        Icons.check_rounded,
+                        color: Brand.success,
+                        size: 56,
                       ),
-                      icon: const Icon(Icons.chat_rounded),
-                      label: const Text(S.sendWhatsapp),
                     ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: () => Navigator.of(context)
-                                .pushReplacement(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) => const NewOrderPage(),
-                                  ),
-                                ),
-                            icon: const Icon(Icons.add_rounded),
-                            label: const Text(S.anotherOrder),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: () => Navigator.of(context).pop(),
-                            icon: const Icon(Icons.home_rounded),
-                            label: const Text(S.home),
-                          ),
-                        ),
-                      ],
+                    const SizedBox(height: 16),
+                    const Text(
+                      S.orderSaved,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 28,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      S.giveNumber,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.85),
+                        fontSize: 19,
+                      ),
                     ),
                   ],
                 ),
               ),
-            ),
-          ],
+              Transform.translate(
+                offset: const Offset(0, -64),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: _Ticket(order: order),
+                ),
+              ),
+              Transform.translate(
+                offset: const Offset(0, -40),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: Brand.whatsapp,
+                        ),
+                        onPressed: () => openWhatsapp(
+                          order.customerPhone,
+                          S.whatsappNew(
+                            order.customerName,
+                            order.shopName,
+                            order.code,
+                          ),
+                        ),
+                        icon: const Icon(Icons.chat_rounded),
+                        label: const Text(S.sendWhatsapp),
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: () => Navigator.of(context).pushReplacement(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const NewOrderPage(),
+                          ),
+                        ),
+                        icon: const Icon(Icons.add_rounded),
+                        label: const Text(S.anotherOrder),
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: const Icon(Icons.home_rounded),
+                        label: const Text(S.home),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
