@@ -14,6 +14,35 @@ abstract final class S {
   static const needHelp = 'إذا نسيت الرقم السري، اتصل فينا';
 
   // Home
+  static String greeting(DateTime now) =>
+      now.hour < 12 ? 'صباح الخير' : 'مساء الخير';
+  static const newOrderSub = 'سجّل قطعة الزبون بدقيقة';
+  static const inShop = 'بالمحل';
+  static const readyCount = 'جاهزة';
+  static const today = 'اليوم';
+  static const all = 'الكل';
+  static String ago(DateTime t, DateTime now) {
+    final d = now.difference(t);
+    return switch (d) {
+      _ when d.inMinutes < 1 => 'هلّق',
+      _ when d.inMinutes < 60 =>
+        'قبل ${_count(d.inMinutes, 'دقيقة', 'دقيقتين', 'دقائق')}',
+      _ when d.inHours < 24 =>
+        'قبل ${_count(d.inHours, 'ساعة', 'ساعتين', 'ساعات')}',
+      _ when d.inDays == 1 => 'مبارح',
+      _ => 'قبل ${_count(d.inDays, 'يوم', 'يومين', 'أيام')}',
+    };
+  }
+
+  /// Arabic counting: ساعة، ساعتين، 3 ساعات، 11 ساعة.
+  static String _count(int n, String one, String two, String few) =>
+      switch (n) {
+        1 => one,
+        2 => two,
+        <= 10 => '$n $few',
+        _ => '$n $one',
+      };
+
   static const newOrder = 'طلب جديد';
   static const myOrders = 'طلباتي';
   static const search = 'دوّر بالاسم أو الرقم';
@@ -85,5 +114,7 @@ abstract final class S {
   static const whatsapp = 'واتساب';
   static const tellReady = 'خبّر الزبون إنها جاهزة';
   static const statusNow = 'الحالة الآن';
+  static const progress = 'مراحل الطلب';
+  static const shareNumber = 'شارك الرقم';
   static const undo = 'تراجع';
 }

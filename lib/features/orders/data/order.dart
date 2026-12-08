@@ -6,22 +6,22 @@ enum OrderStatus {
   received(
     'مستلَمة',
     'بلّشت الشغل',
-    Icons.inventory_2_outlined,
-    Color(0xFF5C6BC0),
+    Icons.inventory_2_rounded,
+    Color(0xFF2563EB),
   ),
   working(
     'قيد الشغل',
     'خلصت، صارت جاهزة',
-    Icons.content_cut,
-    Color(0xFFEF6C00),
+    Icons.content_cut_rounded,
+    Color(0xFFD97706),
   ),
   ready(
     'جاهزة',
     'استلمها الزبون',
-    Icons.check_circle_outline,
-    Color(0xFF2E7D32),
+    Icons.check_circle_rounded,
+    Color(0xFF16A34A),
   ),
-  delivered('تم التسليم', '', Icons.handshake_outlined, Color(0xFF757575));
+  delivered('تم التسليم', '', Icons.handshake_rounded, Color(0xFF6B6880));
 
   const OrderStatus(this.label, this.nextAction, this.icon, this.color);
 

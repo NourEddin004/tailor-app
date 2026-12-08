@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../features/orders/data/order.dart';
 
+/// Soft colored tag with the status name.
 class StatusChip extends StatelessWidget {
   const StatusChip(this.status, {super.key, this.large = false});
 
@@ -12,18 +13,24 @@ class StatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: large ? 20 : 12,
-        vertical: large ? 10 : 6,
+        horizontal: large ? 16 : 12,
+        vertical: large ? 8 : 5,
       ),
       decoration: BoxDecoration(
         color: status.color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(40),
-        border: Border.all(color: status.color, width: 2),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(status.icon, color: status.color, size: large ? 30 : 22),
+          Container(
+            width: large ? 10 : 8,
+            height: large ? 10 : 8,
+            decoration: BoxDecoration(
+              color: status.color,
+              shape: BoxShape.circle,
+            ),
+          ),
           const SizedBox(width: 8),
           Flexible(
             child: Text(
@@ -31,7 +38,7 @@ class StatusChip extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: status.color,
-                fontSize: large ? 24 : 18,
+                fontSize: large ? 20 : 16,
                 fontWeight: FontWeight.w700,
               ),
             ),

@@ -45,6 +45,17 @@ void main() {
     expect(OrderCode.pretty('482915'), '482 915');
   });
 
+  test('time ago reads as natural Arabic', () {
+    final now = DateTime(2026, 12, 8, 12);
+    String ago(Duration d) => S.ago(now.subtract(d), now);
+    expect(ago(const Duration(hours: 1)), 'قبل ساعة');
+    expect(ago(const Duration(hours: 2)), 'قبل ساعتين');
+    expect(ago(const Duration(hours: 5)), 'قبل 5 ساعات');
+    expect(ago(const Duration(hours: 20)), 'قبل 20 ساعة');
+    expect(ago(const Duration(days: 1)), 'مبارح');
+    expect(ago(const Duration(days: 2)), 'قبل يومين');
+  });
+
   test('status moves forward one step at a time', () {
     expect(OrderStatus.received.next, OrderStatus.working);
     expect(OrderStatus.working.next, OrderStatus.ready);

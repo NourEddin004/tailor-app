@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/brand.dart';
 import '../../../core/jordan_phone.dart';
 import '../../../core/strings.dart';
+import '../../../widgets/soft_card.dart';
 import '../../auth/auth_cubit.dart';
 import '../data/orders_repository.dart';
 import '../logic/new_order_cubit.dart';
@@ -44,18 +45,42 @@ class NewOrderPage extends StatelessWidget {
             child: Scaffold(
               appBar: AppBar(
                 title: Text(S.stepOf(state.step.index + 1, total)),
-                leading: IconButton(
-                  tooltip: S.back,
-                  icon: const Icon(Icons.arrow_back),
-                  onPressed: () => Navigator.of(context).maybePop(),
+                leading: Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 12),
+                  child: IconButton(
+                    tooltip: S.back,
+                    style: IconButton.styleFrom(
+                      backgroundColor: Brand.surface,
+                      side: const BorderSide(color: Brand.line, width: 2),
+                    ),
+                    icon: const Icon(Icons.arrow_back_rounded),
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  ),
                 ),
+                leadingWidth: 72,
                 bottom: PreferredSize(
-                  preferredSize: const Size.fromHeight(8),
-                  child: LinearProgressIndicator(
-                    value: (state.step.index + 1) / total,
-                    minHeight: 8,
-                    color: Brand.accent,
-                    backgroundColor: Brand.primaryDark,
+                  preferredSize: const Size.fromHeight(14),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                    child: Row(
+                      children: [
+                        for (var i = 0; i < total; i++) ...[
+                          if (i > 0) const SizedBox(width: 6),
+                          Expanded(
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 250),
+                              height: 6,
+                              decoration: BoxDecoration(
+                                color: i <= state.step.index
+                                    ? Brand.accent
+                                    : Brand.line,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -110,11 +135,13 @@ class NewOrderPage extends StatelessWidget {
 /// Shared layout for a step: question on top, content, one big button at the bottom.
 class _StepLayout extends StatelessWidget {
   const _StepLayout({
+    required this.icon,
     required this.question,
     required this.child,
     required this.button,
   });
 
+  final IconData icon;
   final String question;
   final Widget child;
   final Widget button;
@@ -126,22 +153,35 @@ class _StepLayout extends StatelessWidget {
       children: [
         Expanded(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 28, 20, 20),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  question,
-                  style: Theme.of(context).textTheme.headlineMedium,
+                Row(
+                  children: [
+                    IconBubble(icon, color: Brand.primaryLight, size: 60),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Text(
+                        question,
+                        style: Theme.of(context).textTheme.headlineMedium,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
                 child,
               ],
             ),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+        Container(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+          decoration: BoxDecoration(
+            color: Brand.surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            boxShadow: Brand.shadow(1.5),
+          ),
           child: button,
         ),
       ],
@@ -168,12 +208,13 @@ class _NameStepState extends State<_NameStep> {
   @override
   Widget build(BuildContext context) {
     return _StepLayout(
+      icon: Icons.person_rounded,
       question: S.askName,
       button: ListenableBuilder(
         listenable: _name,
         builder: (_, _) => FilledButton.icon(
           onPressed: _name.text.trim().isEmpty ? null : _next,
-          icon: const Icon(Icons.arrow_forward),
+          icon: const Icon(Icons.arrow_forward_rounded),
           label: const Text(S.next),
         ),
       ),
@@ -184,7 +225,7 @@ class _NameStepState extends State<_NameStep> {
         style: const TextStyle(fontSize: 28),
         decoration: const InputDecoration(
           hintText: S.nameHint,
-          prefixIcon: Icon(Icons.person, size: 32),
+          prefixIcon: Icon(Icons.person_rounded, size: 30),
         ),
         onSubmitted: (_) => _next(),
       ),
@@ -216,10 +257,11 @@ class _PhoneStepState extends State<_PhoneStep> {
   @override
   Widget build(BuildContext context) {
     return _StepLayout(
+      icon: Icons.phone_rounded,
       question: S.askPhone,
       button: FilledButton.icon(
         onPressed: _next,
-        icon: const Icon(Icons.arrow_forward),
+        icon: const Icon(Icons.arrow_forward_rounded),
         label: const Text(S.next),
       ),
       child: TextField(
@@ -259,53 +301,77 @@ class _PhotoStep extends StatelessWidget {
     final state = context.watch<NewOrderCubit>().state;
     final photo = state.photo;
     return _StepLayout(
+      icon: Icons.photo_camera_rounded,
       question: S.askPhoto,
       button: FilledButton.icon(
         onPressed: photo == null
             ? null
             : context.read<NewOrderCubit>().photoDone,
-        icon: const Icon(Icons.arrow_forward),
+        icon: const Icon(Icons.arrow_forward_rounded),
         label: const Text(S.next),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (photo == null)
-            SizedBox(
-              height: 260,
-              child: FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: Brand.primary.withValues(alpha: 0.08),
-                  foregroundColor: Brand.primary,
-                  side: const BorderSide(color: Brand.primary, width: 3),
+            SoftCard(
+              onTap: () => _pick(context, ImageSource.camera),
+              radius: 28,
+              padding: EdgeInsets.zero,
+              child: Container(
+                height: 280,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Brand.primarySoft, Brand.surface],
+                  ),
                 ),
-                onPressed: () => _pick(context, ImageSource.camera),
-                child: const Column(
+                child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.photo_camera, size: 96),
-                    SizedBox(height: 12),
-                    Text(S.takePhoto, style: TextStyle(fontSize: 28)),
+                    Container(
+                      width: 120,
+                      height: 120,
+                      decoration: const BoxDecoration(
+                        gradient: Brand.headerGradient,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.photo_camera_rounded,
+                        size: 56,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    const Text(
+                      S.takePhoto,
+                      style: TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w700,
+                        color: Brand.primary,
+                      ),
+                    ),
                   ],
                 ),
               ),
             )
           else ...[
             ClipRRect(
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(28),
               child: Image.memory(photo, height: 320, fit: BoxFit.cover),
             ),
             const SizedBox(height: 16),
             OutlinedButton.icon(
               onPressed: () => _pick(context, ImageSource.camera),
-              icon: const Icon(Icons.photo_camera),
+              icon: const Icon(Icons.photo_camera_rounded),
               label: const Text(S.retakePhoto),
             ),
           ],
           const SizedBox(height: 16),
           TextButton.icon(
             onPressed: () => _pick(context, ImageSource.gallery),
-            icon: const Icon(Icons.photo_library, size: 28),
+            icon: const Icon(Icons.photo_library_rounded, size: 28),
             label: const Text(S.fromGallery),
           ),
         ],
@@ -323,6 +389,7 @@ class _NotesStep extends StatelessWidget {
     final state = context.watch<NewOrderCubit>().state;
     final canSend = state.notes.isNotEmpty && !state.sending;
     return _StepLayout(
+      icon: Icons.edit_note_rounded,
       question: S.askNotes,
       button: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -344,7 +411,7 @@ class _NotesStep extends StatelessWidget {
                     dimension: 28,
                     child: CircularProgressIndicator(),
                   )
-                : const Icon(Icons.check_circle),
+                : const Icon(Icons.check_circle_rounded),
             label: Text(state.sending ? S.sending : S.send),
           ),
         ],
@@ -357,20 +424,10 @@ class _NotesStep extends StatelessWidget {
             runSpacing: 12,
             children: [
               for (final note in S.quickNotes)
-                FilterChip(
-                  label: Text(note),
-                  labelStyle: const TextStyle(
-                    fontSize: 21,
-                    fontWeight: FontWeight.w700,
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 12,
-                  ),
+                _NoteChip(
+                  label: note,
                   selected: state.quickNotes.contains(note),
-                  selectedColor: Brand.accent.withValues(alpha: 0.35),
-                  showCheckmark: true,
-                  onSelected: (_) => cubit.toggleQuickNote(note),
+                  onTap: () => cubit.toggleQuickNote(note),
                 ),
             ],
           ),
@@ -383,6 +440,60 @@ class _NotesStep extends StatelessWidget {
             onChanged: cubit.setExtraNotes,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Big tappable note: white when off, violet with a tick when on.
+class _NoteChip extends StatelessWidget {
+  const _NoteChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? Brand.primary : Brand.surface,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          constraints: const BoxConstraints(minHeight: 58),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: selected ? Brand.primary : Brand.line,
+              width: 2,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (selected) ...[
+                const Icon(Icons.check_rounded, color: Colors.white, size: 24),
+                const SizedBox(width: 6),
+              ],
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: selected ? Colors.white : Brand.ink,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
