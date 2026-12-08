@@ -190,6 +190,16 @@ class _LoginPageState extends State<LoginPage> {
                                   : const Icon(Icons.login_rounded),
                               label: Text(state.busy ? S.sending : S.login),
                             ),
+                            if (AppConfig.useFakeData) ...[
+                              const SizedBox(height: 12),
+                              Text(
+                                S.demoHint,
+                                textAlign: TextAlign.center,
+                                style: text.bodyMedium?.copyWith(
+                                  color: Brand.accent,
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),
@@ -210,14 +220,6 @@ class _LoginPageState extends State<LoginPage> {
                         textAlign: TextAlign.center,
                         style: text.bodyMedium,
                       ),
-                      if (AppConfig.useFakeData) ...[
-                        const SizedBox(height: 8),
-                        Text(
-                          S.demoHint,
-                          textAlign: TextAlign.center,
-                          style: text.bodyMedium?.copyWith(color: Brand.accent),
-                        ),
-                      ],
                     ],
                   ),
                 ),
