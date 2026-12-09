@@ -4,6 +4,11 @@ service cloud.firestore {
 
     function signedIn() { return request.auth != null; }
 
+    // withRider and delivered-by-rider will be set by the rider app later.
+    function statuses() {
+      return ['received', 'working', 'ready', 'awaitingRider', 'withRider', 'delivered'];
+    }
+
     function isActiveTailor() {
       return signedIn()
         && exists(/databases/$(database)/documents/tailors/$(request.auth.uid))
@@ -11,9 +16,22 @@ service cloud.firestore {
     }
 
     // Tailor (partner) accounts. Created by the admin only.
+    // The tailor may edit their workshop profile, never the account fields
+    // (active, phone, rating), which the admin and customer reviews own.
     match /tailors/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
-      allow write: if false;
+      allow create, delete: if false;
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+             'shopName', 'ownerName', 'address', 'lat', 'lng',
+             'workshopPhotos', 'opens', 'closes', 'about', 'updatedAt'])
+        && request.resource.data.shopName is string
+        && request.resource.data.shopName.size() > 0
+        && request.resource.data.shopName.size() <= 80
+        && request.resource.data.workshopPhotos is list
+        && request.resource.data.workshopPhotos.size() <= 6
+        && request.resource.data.about.size() <= 500
+        && request.resource.data.address.size() <= 300;
     }
 
     // Full orders: only the tailor who made them can see or change them.
@@ -29,14 +47,19 @@ service cloud.firestore {
         && request.resource.data.customerName.size() <= 80
         && request.resource.data.customerPhone.matches('^07[789][0-9]{7}$')
         && request.resource.data.notes is string
-        && request.resource.data.notes.size() <= 1000;
+        && request.resource.data.notes.size() <= 1000
+        && (!('dueDate' in request.resource.data) || request.resource.data.dueDate == null
+            || request.resource.data.dueDate is timestamp)
+        && (!('price' in request.resource.data) || request.resource.data.price == null
+            || (request.resource.data.price is string && request.resource.data.price.size() <= 12));
 
-      // After creation the tailor only moves the status.
+      // After creation the tailor only moves the status, or hands the order
+      // to the riders' board with the pickup details (shop, phone, location, photos).
       allow update: if isActiveTailor()
         && resource.data.tailorId == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['status', 'updatedAt'])
-        && request.resource.data.status in ['received', 'working', 'ready', 'delivered'];
+             .hasOnly(['status', 'updatedAt', 'pickup', 'riderRequestedAt'])
+        && request.resource.data.status in statuses();
 
       allow delete: if false;
     }
@@ -57,7 +80,7 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/orders/$(code)).data.tailorId == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['status', 'updatedAt'])
-        && request.resource.data.status in ['received', 'working', 'ready', 'delivered'];
+        && request.resource.data.status in statuses();
 
       allow delete: if false;
     }

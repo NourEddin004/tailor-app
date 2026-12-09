@@ -4,6 +4,8 @@
 <dict>
 	<key>NSCameraUsageDescription</key>
 	<string>لتصوير القطعة عند تسجيل الطلب</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>لتحديد موقع محلك عشان يوصله السائق</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>لاختيار صورة القطعة من الصور</string>
 	<key>LSApplicationQueriesSchemes</key>

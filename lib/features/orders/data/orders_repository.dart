@@ -9,4 +9,8 @@ abstract interface class OrdersRepository {
   Future<TailorOrder> create(Tailor tailor, OrderDraft draft);
 
   Future<void> setStatus(TailorOrder order, OrderStatus status);
+
+  /// Puts ready orders on the riders' board with the shop's pickup details
+  /// (name, phone, address, location, workshop photos).
+  Future<void> requestRider(Tailor tailor, List<TailorOrder> orders);
 }

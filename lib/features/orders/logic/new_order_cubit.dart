@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart' show DateUtils;
 
 import '../../auth/tailor.dart';
 import '../data/order.dart';
@@ -18,6 +19,8 @@ class NewOrderState extends Equatable {
     this.photo,
     this.quickNotes = const {},
     this.extraNotes = '',
+    this.dueInDays,
+    this.price = '',
     this.sending = false,
     this.failed = false,
     this.saved,
@@ -29,6 +32,10 @@ class NewOrderState extends Equatable {
   final Uint8List? photo;
   final Set<String> quickNotes;
   final String extraNotes;
+
+  /// Days from today the customer was promised; null when not chosen.
+  final int? dueInDays;
+  final String price;
   final bool sending;
   final bool failed;
   final TailorOrder? saved;
@@ -45,6 +52,8 @@ class NewOrderState extends Equatable {
     Uint8List? photo,
     Set<String>? quickNotes,
     String? extraNotes,
+    int? Function()? dueInDays,
+    String? price,
     bool? sending,
     bool? failed,
     TailorOrder? saved,
@@ -55,6 +64,8 @@ class NewOrderState extends Equatable {
     photo: photo ?? this.photo,
     quickNotes: quickNotes ?? this.quickNotes,
     extraNotes: extraNotes ?? this.extraNotes,
+    dueInDays: dueInDays == null ? this.dueInDays : dueInDays(),
+    price: price ?? this.price,
     sending: sending ?? this.sending,
     failed: failed ?? this.failed,
     saved: saved ?? this.saved,
@@ -68,6 +79,8 @@ class NewOrderState extends Equatable {
     photo,
     quickNotes,
     extraNotes,
+    dueInDays,
+    price,
     sending,
     failed,
     saved,
@@ -98,6 +111,12 @@ class NewOrderCubit extends Cubit<NewOrderState> {
 
   void setExtraNotes(String text) => emit(state.copyWith(extraNotes: text));
 
+  /// Tapping the chosen day again clears it.
+  void setDue(int days) =>
+      emit(state.copyWith(dueInDays: () => state.dueInDays == days ? null : days));
+
+  void setPrice(String price) => emit(state.copyWith(price: price.trim()));
+
   /// Goes one step back. Returns false on the first step (leave the screen).
   bool back() {
     if (state.step == NewOrderStep.name) return false;
@@ -115,6 +134,10 @@ class NewOrderCubit extends Cubit<NewOrderState> {
           customerPhone: state.phone!,
           photoBytes: state.photo,
           notes: state.notes,
+          dueDate: state.dueInDays == null
+              ? null
+              : DateUtils.dateOnly(DateTime.now()).add(Duration(days: state.dueInDays!)),
+          price: state.price.isEmpty ? null : state.price,
         ),
       );
       emit(state.copyWith(sending: false, saved: order));

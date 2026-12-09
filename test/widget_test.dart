@@ -4,6 +4,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tailor_app/app.dart';
 import 'package:tailor_app/core/jordan_phone.dart';
 import 'package:tailor_app/core/order_code.dart';
@@ -56,11 +57,14 @@ void main() {
     expect(ago(const Duration(days: 2)), 'قبل يومين');
   });
 
-  test('status moves forward one step at a time', () {
-    expect(OrderStatus.received.next, OrderStatus.working);
-    expect(OrderStatus.working.next, OrderStatus.ready);
-    expect(OrderStatus.ready.next, OrderStatus.delivered);
-    expect(OrderStatus.delivered.next, isNull);
+  test('each status lands in the right orders tab', () {
+    expect(OrderStatus.received.tab, OrdersTab.inWork);
+    expect(OrderStatus.working.tab, OrdersTab.inWork);
+    expect(OrderStatus.ready.tab, OrdersTab.ready);
+    expect(OrderStatus.awaitingRider.tab, OrdersTab.delivery);
+    expect(OrderStatus.withRider.tab, OrdersTab.delivery);
+    expect(OrderStatus.delivered.tab, OrdersTab.done);
+    expect(OrderStatus.fromName('nonsense'), OrderStatus.received);
   });
 
   group('NewOrderCubit', () {
@@ -110,10 +114,13 @@ void main() {
     tester.view.devicePixelRatio = 2.625;
     addTearDown(tester.view.reset);
     await initializeDateFormatting('ar');
+    SharedPreferences.setMockInitialValues({});
+    final uploader = FakePhotoUploader();
     await tester.pumpWidget(
       TailorApp(
         auth: FakeAuthRepository(),
-        orders: FakeOrdersRepository(FakePhotoUploader()),
+        orders: FakeOrdersRepository(uploader),
+        uploader: uploader,
       ),
     );
     await tester.pumpAndSettle();
@@ -146,5 +153,35 @@ void main() {
     await tester.tap(find.text(S.next));
     await tester.pumpAndSettle();
     expect(find.text(S.askPhoto), findsOneWidget);
+  });
+
+  testWidgets('settings shows the shop and signs out after asking', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    await initializeDateFormatting('ar');
+    SharedPreferences.setMockInitialValues({});
+    final uploader = FakePhotoUploader();
+    await tester.pumpWidget(
+      TailorApp(auth: FakeAuthRepository(), orders: FakeOrdersRepository(uploader), uploader: uploader),
+    );
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), '0791234567');
+    await tester.enterText(fields.at(1), '123456');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(S.tabSettings).last);
+    await tester.pumpAndSettle();
+    expect(find.text(S.account), findsOneWidget);
+    expect(find.text('محمد الخطيب'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text(S.logout), 300, scrollable: find.byType(Scrollable).last);
+    await tester.tap(find.text(S.logout));
+    await tester.pumpAndSettle();
+    expect(find.text(S.logoutAsk), findsOneWidget);
+    await tester.tap(find.text(S.logout).last);
+    await tester.pumpAndSettle();
+    expect(find.text(S.login), findsOneWidget);
   });
 }

@@ -1,152 +1,155 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'brand.dart';
 
-/// Large text and large touch targets everywhere: the people using this are
-/// in their 40s to 60s, often with reading glasses and busy hands.
+/// One calm, flat theme. Large type and 60+ px targets for tailors in their
+/// 40s to 60s; borders instead of shadows; black primary buttons.
 abstract final class AppTheme {
-  static const buttonHeight = 68.0;
-  static const radius = 20.0;
+  static const font = 'Plex';
+  static const buttonHeight = 64.0;
 
   static ThemeData build() {
     final scheme = ColorScheme.fromSeed(
-      seedColor: Brand.primary,
-      primary: Brand.primary,
+      seedColor: Brand.ink,
+      primary: Brand.ink,
+      onPrimary: Colors.white,
       secondary: Brand.accent,
+      onSecondary: Brand.onAccent,
       surface: Brand.surface,
       onSurface: Brand.ink,
+      error: Brand.danger,
     );
-    const base = TextTheme(
-      headlineLarge: TextStyle(
-        fontSize: 34,
-        fontWeight: FontWeight.w700,
-        color: Brand.ink,
-        height: 1.25,
-      ),
-      headlineMedium: TextStyle(
-        fontSize: 28,
-        fontWeight: FontWeight.w700,
-        color: Brand.ink,
-        height: 1.3,
-      ),
-      titleLarge: TextStyle(
-        fontSize: 23,
-        fontWeight: FontWeight.w700,
-        color: Brand.ink,
-      ),
-      titleMedium: TextStyle(
-        fontSize: 20,
-        fontWeight: FontWeight.w700,
-        color: Brand.ink,
-      ),
-      bodyLarge: TextStyle(fontSize: 20, color: Brand.ink),
-      bodyMedium: TextStyle(fontSize: 18, color: Brand.muted),
-      labelLarge: TextStyle(fontSize: 21, fontWeight: FontWeight.w700),
+    const text = TextTheme(
+      displaySmall: TextStyle(fontSize: 34, fontWeight: FontWeight.w700, height: 1.2, color: Brand.ink),
+      headlineMedium: TextStyle(fontSize: 27, fontWeight: FontWeight.w700, height: 1.3, color: Brand.ink),
+      titleLarge: TextStyle(fontSize: 21, fontWeight: FontWeight.w600, color: Brand.ink),
+      titleMedium: TextStyle(fontSize: 19, fontWeight: FontWeight.w600, color: Brand.ink),
+      bodyLarge: TextStyle(fontSize: 19, height: 1.45, color: Brand.ink),
+      bodyMedium: TextStyle(fontSize: 17, height: 1.45, color: Brand.ink),
+      labelLarge: TextStyle(fontSize: 19, fontWeight: FontWeight.w600),
+      labelMedium: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Brand.muted),
+    );
+    const shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(Brand.radius)),
     );
     const big = Size(double.infinity, buttonHeight);
-    const shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.all(Radius.circular(radius)),
-    );
-    const field = OutlineInputBorder(
-      borderRadius: BorderRadius.all(Radius.circular(18)),
-      borderSide: BorderSide(color: Colors.transparent, width: 2),
-    );
+    OutlineInputBorder border(Color c, [double w = 1.5]) => OutlineInputBorder(
+          borderRadius: const BorderRadius.all(Radius.circular(Brand.radius)),
+          borderSide: BorderSide(color: c, width: w),
+        );
     return ThemeData(
       colorScheme: scheme,
-      fontFamily: 'ReadexPro',
-      textTheme: base,
+      fontFamily: font,
+      textTheme: text,
       scaffoldBackgroundColor: Brand.background,
-      materialTapTargetSize: MaterialTapTargetSize.padded,
       splashFactory: InkRipple.splashFactory,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      dividerTheme: const DividerThemeData(color: Brand.line, thickness: 1, space: 1),
       appBarTheme: const AppBarTheme(
         backgroundColor: Brand.background,
         foregroundColor: Brand.ink,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
-        centerTitle: true,
-        toolbarHeight: 68,
-        titleTextStyle: TextStyle(
-          fontFamily: 'ReadexPro',
-          fontSize: 21,
-          fontWeight: FontWeight.w700,
-          color: Brand.ink,
-        ),
+        centerTitle: false,
+        toolbarHeight: 64,
+        systemOverlayStyle: SystemUiOverlayStyle.dark,
+        titleTextStyle: TextStyle(fontFamily: font, fontSize: 21, fontWeight: FontWeight.w600, color: Brand.ink),
         iconTheme: IconThemeData(size: 28, color: Brand.ink),
-        actionsIconTheme: IconThemeData(size: 28, color: Brand.ink),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: big,
           shape: shape,
+          backgroundColor: Brand.ink,
+          foregroundColor: Colors.white,
+          disabledBackgroundColor: Brand.subtle,
+          disabledForegroundColor: Brand.faint,
+          textStyle: text.labelLarge,
+          iconSize: 26,
           elevation: 0,
-          textStyle: base.labelLarge,
-          iconSize: 28,
-          disabledBackgroundColor: Brand.line,
-          disabledForegroundColor: Brand.muted,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: big,
           shape: shape,
+          foregroundColor: Brand.ink,
           backgroundColor: Brand.surface,
-          foregroundColor: Brand.primary,
-          textStyle: base.labelLarge,
-          iconSize: 28,
-          side: const BorderSide(color: Brand.line, width: 2),
+          side: const BorderSide(color: Brand.line, width: 1.5),
+          textStyle: text.labelLarge,
+          iconSize: 26,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          minimumSize: const Size(64, 56),
-          foregroundColor: Brand.primary,
-          textStyle: base.titleMedium,
+          minimumSize: const Size(56, 52),
+          foregroundColor: Brand.ink,
+          textStyle: text.titleMedium,
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: Brand.surface,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 20,
-          vertical: 22,
-        ),
-        border: field,
-        enabledBorder: field.copyWith(
-          borderSide: const BorderSide(color: Brand.line, width: 2),
-        ),
-        focusedBorder: field.copyWith(
-          borderSide: const BorderSide(color: Brand.primaryLight, width: 2.5),
-        ),
-        errorBorder: field.copyWith(
-          borderSide: BorderSide(color: Colors.red.shade400, width: 2),
-        ),
-        focusedErrorBorder: field.copyWith(
-          borderSide: BorderSide(color: Colors.red.shade600, width: 2.5),
-        ),
-        hintStyle: const TextStyle(fontSize: 20, color: Color(0xFFA9A6B8)),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
+        border: border(Brand.line),
+        enabledBorder: border(Brand.line),
+        focusedBorder: border(Brand.ink, 2),
+        errorBorder: border(Brand.danger),
+        focusedErrorBorder: border(Brand.danger, 2),
+        hintStyle: const TextStyle(fontSize: 19, color: Brand.faint),
         prefixIconColor: Brand.muted,
-        errorStyle: const TextStyle(fontSize: 16),
+        errorStyle: const TextStyle(fontSize: 15),
         errorMaxLines: 3,
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        height: 76,
+        backgroundColor: Brand.surface,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: Brand.accentSoft,
+        elevation: 0,
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (s) => TextStyle(
+            fontFamily: font,
+            fontSize: 15,
+            fontWeight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+            color: s.contains(WidgetState.selected) ? Brand.ink : Brand.muted,
+          ),
+        ),
+        iconTheme: WidgetStateProperty.resolveWith(
+          (s) => IconThemeData(
+            size: 28,
+            color: s.contains(WidgetState.selected) ? Brand.ink : Brand.muted,
+          ),
+        ),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? Colors.white : Brand.faint,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? Brand.ink : Brand.subtle,
+        ),
+        trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
       ),
       dialogTheme: const DialogThemeData(
         backgroundColor: Brand.surface,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(28)),
-        ),
-        titleTextStyle: TextStyle(
-          fontFamily: 'ReadexPro',
-          fontSize: 23,
-          fontWeight: FontWeight.w700,
-          color: Brand.ink,
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(Brand.radiusLg))),
+        titleTextStyle: TextStyle(fontFamily: font, fontSize: 21, fontWeight: FontWeight.w700, color: Brand.ink),
+        contentTextStyle: TextStyle(fontFamily: font, fontSize: 18, color: Brand.muted, height: 1.45),
       ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(
-        color: Brand.primary,
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: Brand.surface,
+        surfaceTintColor: Colors.transparent,
+        showDragHandle: true,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(Brand.radiusLg))),
       ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(color: Brand.ink),
       snackBarTheme: const SnackBarThemeData(
-        contentTextStyle: TextStyle(fontFamily: 'ReadexPro', fontSize: 19),
+        backgroundColor: Brand.ink,
+        contentTextStyle: TextStyle(fontFamily: font, fontSize: 17, color: Colors.white),
         behavior: SnackBarBehavior.floating,
       ),
     );

@@ -1,39 +1,38 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Everything about the brand lives here. The name is not final yet:
-/// change [appName] and the whole app (and the WhatsApp message) follows.
+/// Design tokens. 60% white and warm greys, 30% ink (near-black),
+/// 10% one saffron accent for the few things that must catch the eye.
+///
+/// The brand name is not final: change [appName] and the whole app follows.
 abstract final class Brand {
   static const appName = 'غُرزة';
   static const appNameLatin = 'Ghurza';
+  static const supportPhone = '0790000000'; // TODO: real support number
 
-  // Deep violet with a warm coral accent: modern, and readable for older eyes.
-  static const primary = Color(0xFF4C1D95);
-  static const primaryLight = Color(0xFF7C3AED);
-  static const primaryDark = Color(0xFF2E1065);
-  static const primarySoft = Color(0xFFF1EBFE);
-  static const accent = Color(0xFFFF6B4A);
-  static const accentSoft = Color(0xFFFFEDE8);
+  // 60: surfaces
+  static const background = Color(0xFFF6F6F4);
+  static const surface = Color(0xFFFFFFFF);
+  static const subtle = Color(0xFFEFEFEC);
+  static const line = Color(0xFFE4E4E0);
 
-  static const background = Color(0xFFF6F5FA);
-  static const surface = Colors.white;
-  static const ink = Color(0xFF1A1530);
-  static const muted = Color(0xFF6B6880);
-  static const line = Color(0xFFE7E5EF);
+  // 30: ink
+  static const ink = Color(0xFF111111);
+  static const inkSoft = Color(0xFF3A3A3C);
+  static const muted = Color(0xFF6E6E73);
+  static const faint = Color(0xFFA1A1A6);
 
-  static const success = Color(0xFF16A34A);
-  static const whatsapp = Color(0xFF1DAA61);
+  // 10: accent
+  static const accent = Color(0xFFF2B21B);
+  static const accentSoft = Color(0xFFFDF3DA);
+  static const onAccent = ink;
 
-  static const headerGradient = LinearGradient(
-    begin: AlignmentDirectional.topStart,
-    end: AlignmentDirectional.bottomEnd,
-    colors: [primaryLight, primary, primaryDark],
-  );
+  // Meaning only, used as small dots and text, never as big fills.
+  static const success = Color(0xFF1E7F4F);
+  static const info = Color(0xFF2F55D4);
+  static const danger = Color(0xFFD92D20);
+  static const dangerSoft = Color(0xFFFDECEA);
+  static const whatsapp = Color(0xFF1FA855);
 
-  static List<BoxShadow> shadow([double strength = 1]) => [
-    BoxShadow(
-      color: primaryDark.withValues(alpha: 0.07 * strength),
-      blurRadius: 24,
-      offset: const Offset(0, 8),
-    ),
-  ];
+  static const radius = 16.0;
+  static const radiusLg = 24.0;
 }

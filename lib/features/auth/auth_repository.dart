@@ -11,6 +11,9 @@ abstract interface class AuthRepository {
   /// Returns null when the phone or PIN is wrong.
   Future<Tailor?> signIn(String phone, String pin);
 
+  /// Saves the workshop details riders and customers see.
+  Future<void> saveProfile(Tailor tailor);
+
   Future<void> signOut();
 }
 
@@ -43,17 +46,19 @@ class FirebaseAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> saveProfile(Tailor tailor) => _db
+      .collection(AppConfig.tailors)
+      .doc(tailor.id)
+      .update({...tailor.profileFields(), 'updatedAt': FieldValue.serverTimestamp()});
+
+  @override
   Future<void> signOut() => _auth.signOut();
 
   Future<Tailor?> _load(String uid) async {
     final doc = await _db.collection(AppConfig.tailors).doc(uid).get();
     final d = doc.data();
     if (d == null || d['active'] == false) return null;
-    return Tailor(
-      id: uid,
-      shopName: d['shopName'] as String? ?? '',
-      phone: d['phone'] as String? ?? '',
-    );
+    return Tailor.fromMap(uid, d);
   }
 }
 
@@ -71,8 +76,23 @@ class FakeAuthRepository implements AuthRepository {
     return _tailor = Tailor(
       id: 'demo-tailor',
       shopName: 'خياطة أبو محمد',
+      ownerName: 'محمد الخطيب',
       phone: phone,
+      address: 'عمّان، جبل الحسين، شارع خالد بن الوليد، بجانب مخبز الأمل',
+      lat: 31.9632,
+      lng: 35.9216,
+      opens: '09:00',
+      closes: '21:00',
+      about: 'خبرة ٢٥ سنة بتفصيل البدلات وتعديل الفساتين',
+      rating: 4.8,
+      ratingCount: 37,
     );
+  }
+
+  @override
+  Future<void> saveProfile(Tailor tailor) async {
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    _tailor = tailor;
   }
 
   @override

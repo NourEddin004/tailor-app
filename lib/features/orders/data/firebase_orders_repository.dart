@@ -51,6 +51,8 @@ class FirebaseOrdersRepository implements OrdersRepository {
             'photoUrl': photoUrl,
             'notes': draft.notes,
             'status': OrderStatus.received.name,
+            'dueDate': draft.dueDate == null ? null : Timestamp.fromDate(draft.dueDate!),
+            'price': draft.price,
             'createdAt': now,
             'updatedAt': now,
           })
@@ -72,6 +74,8 @@ class FirebaseOrdersRepository implements OrdersRepository {
           notes: draft.notes,
           status: OrderStatus.received,
           createdAt: DateTime.now(),
+          dueDate: draft.dueDate,
+          price: draft.price,
         );
       }
     }
@@ -93,6 +97,36 @@ class FirebaseOrdersRepository implements OrdersRepository {
     return batch.commit();
   }
 
+  @override
+  Future<void> requestRider(Tailor tailor, List<TailorOrder> orders) {
+    final now = FieldValue.serverTimestamp();
+    // Everything a rider needs to find the shop, copied onto the order so
+    // the rider app reads one document.
+    final pickup = {
+      'shopName': tailor.shopName,
+      'phone': tailor.phone,
+      'address': tailor.address,
+      'lat': tailor.lat,
+      'lng': tailor.lng,
+      'photos': tailor.workshopPhotos,
+    };
+    final batch = _db.batch();
+    for (final o in orders) {
+      batch
+        ..update(_orders.doc(o.code), {
+          'status': OrderStatus.awaitingRider.name,
+          'pickup': pickup,
+          'riderRequestedAt': now,
+          'updatedAt': now,
+        })
+        ..update(_db.collection(AppConfig.tracking).doc(o.code), {
+          'status': OrderStatus.awaitingRider.name,
+          'updatedAt': now,
+        });
+    }
+    return batch.commit();
+  }
+
   TailorOrder _fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     final d = doc.data()!;
     return TailorOrder(
@@ -106,6 +140,8 @@ class FirebaseOrdersRepository implements OrdersRepository {
       status: OrderStatus.fromName(d['status'] as String?),
       // Pending server timestamps read as null for a moment.
       createdAt: (d['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      dueDate: (d['dueDate'] as Timestamp?)?.toDate(),
+      price: d['price'] as String?,
     );
   }
 }

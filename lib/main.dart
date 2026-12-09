@@ -17,10 +17,12 @@ Future<void> main() async {
   await initializeDateFormatting('ar');
 
   if (AppConfig.useFakeData) {
+    final uploader = FakePhotoUploader();
     runApp(
       TailorApp(
         auth: FakeAuthRepository(),
-        orders: FakeOrdersRepository(FakePhotoUploader()),
+        orders: FakeOrdersRepository(uploader),
+        uploader: uploader,
       ),
     );
     return;
@@ -30,13 +32,12 @@ Future<void> main() async {
   // ios/Runner/GoogleService-Info.plist.
   await Firebase.initializeApp();
   final db = FirebaseFirestore.instance;
+  final uploader = CloudinaryPhotoUploader(http.Client());
   runApp(
     TailorApp(
       auth: FirebaseAuthRepository(FirebaseAuth.instance, db),
-      orders: FirebaseOrdersRepository(
-        db,
-        CloudinaryPhotoUploader(http.Client()),
-      ),
+      orders: FirebaseOrdersRepository(db, uploader),
+      uploader: uploader,
     ),
   );
 }
