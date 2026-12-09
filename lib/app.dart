@@ -34,6 +34,9 @@ class TailorApp extends StatelessWidget {
         ],
         child: MaterialApp(
           title: Brand.appName,
+          scaffoldMessengerKey: _messenger,
+          // A floating message can't follow onto a page with a bottom bar, so close it when a new page opens.
+          navigatorObservers: [_CloseMessagesOnNavigate()],
           debugShowCheckedModeBanner: false,
           theme: AppTheme.build(),
           // Arabic only for now: right-to-left everywhere.
@@ -80,4 +83,13 @@ class _Root extends StatelessWidget {
       },
     );
   }
+}
+
+final _messenger = GlobalKey<ScaffoldMessengerState>();
+
+class _CloseMessagesOnNavigate extends NavigatorObserver {
+  void _close() => _messenger.currentState?.removeCurrentSnackBar();
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => _close();
 }
